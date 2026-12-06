@@ -386,3 +386,27 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .fab-option{display:flex;align-items:center;justify-content:flex-end;gap:10px;min-height:44px;border:1px solid #E2E8F0;border-radius:999px;padding:4px 5px 4px 14px;background:white;color:var(--text);font-size:14px;font-weight:600;box-shadow:0 3px 10px #0f172a14;cursor:pointer}
 .fab-option .entry-symbol{width:34px;height:34px;border-radius:50%;flex:none}
 @media(min-width:760px){.fab-menu{right:max(16px,calc((100vw - 720px)/2 + 16px))}.fab-menu .fab{right:auto}}
+
+/* v2.6 iOS-inspired rounded surfaces and selective frosted glass */
+:root{--radius-card:22px;--radius-field:16px;--radius-sheet:30px;--glass-surface:rgba(255,255,255,.82);--glass-border:rgba(148,163,184,.28)}
+body{background:linear-gradient(150deg,#eef5f5 0%,#f6f8fa 38%,#f6f8fa 100%)}
+header{background:#fff;border-bottom:1px solid var(--glass-border)}
+.card,.stat-card,.settings-panel,.table-scroll{border-radius:var(--radius-card);padding:16px;border:1px solid var(--glass-border);background:#fff;min-width:0}
+.card{padding:18px}.balance-amount{line-height:1.18;overflow-wrap:anywhere;max-width:100%}.status-badge{border-radius:999px;max-width:100%;white-space:normal}
+.swipe-container{border-radius:20px;background:#E2E8F0;isolation:isolate}.txn-item{border-radius:20px;padding:12px 15px;min-height:58px;background:#fff;gap:10px;flex-wrap:wrap}.txn-info{flex:1 1 105px;min-width:0}.txn-info h4,.txn-info p{overflow-wrap:anywhere}.txn-amount{flex:0 1 auto;max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:right;margin-left:auto;font-variant-numeric:tabular-nums}.swipe-bg{border-radius:20px}
+.input-field,.login-input,.history-search input,#history-filters select{border-radius:var(--radius-field);padding-inline:14px;min-width:0;max-width:100%;background:#fff}.btn,.login-btn{border-radius:18px;min-height:48px;padding:10px 14px;white-space:normal;overflow-wrap:anywhere}.modal-actions .btn,.confirm-actions .btn{min-width:0;flex:1}.toggle-container{border-radius:20px;padding:4px}.toggle-btn{border-radius:16px;min-width:0;white-space:normal}.modal-sheet{border-radius:var(--radius-sheet) var(--radius-sheet) 0 0;padding-inline:18px;background:#fff}.full-screen .modal-sheet{border-radius:0;padding-inline:12px;background:var(--bg)}.confirm-box,.help-dialog{border-radius:26px;padding:20px;background:#fff}.help-dialog{max-width:calc(100% - 24px)}
+#nav-menu{width:min(310px,86vw);max-width:86vw;height:100%;max-height:100%;border-radius:0 28px 28px 0;background:rgba(250,252,252,.96);padding-inline:16px;border:0;box-shadow:8px 0 32px rgba(15,23,42,.12);overflow:auto}
+#nav-menu::backdrop{background:rgba(240,246,247,.30)}
+#nav-menu>button{border-radius:16px;background:transparent;padding:12px 14px;white-space:normal;overflow-wrap:anywhere}#nav-menu>button:hover,#nav-menu>button:focus-visible{background:rgba(13,148,136,.09)}
+.fab-option{background:#fff;border-radius:999px;padding:5px 6px 5px 16px;max-width:calc(100vw - 32px)}.fab-option>span:first-child{overflow-wrap:anywhere;min-width:0}.fab-menu .fab{background:#115E59;border:1px solid rgba(255,255,255,.45);box-shadow:0 5px 16px rgba(15,94,89,.22)}
+#inp-date{border-radius:var(--radius-field);width:100%;max-width:100%;min-width:0;box-sizing:border-box;padding:10px 14px}
+.table-scroll{padding:6px 8px}.stat-card{padding:12px}.stat-value{overflow-wrap:anywhere;line-height:1.25}.settings-panel .chip{min-width:0}.settings-panel .add-row{flex-wrap:wrap}.settings-panel .add-row .input-field{flex-basis:80px!important}.room-badge{max-width:45%}
+@supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
+ header{background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(18px) saturate(145%);backdrop-filter:blur(18px) saturate(145%)}
+ #nav-menu{background:rgba(250,252,252,.76);-webkit-backdrop-filter:blur(24px) saturate(145%);backdrop-filter:blur(24px) saturate(145%)}
+ #nav-menu::backdrop{background:rgba(235,242,244,.24);-webkit-backdrop-filter:blur(12px) saturate(115%);backdrop-filter:blur(12px) saturate(115%)}
+ .modal-overlay:not(.full-screen),.confirm-modal-overlay,.help-dialog::backdrop{background:rgba(30,41,59,.20);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px)}
+ #add-sheet-content,.confirm-box,.help-dialog{background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(20px) saturate(130%);backdrop-filter:blur(20px) saturate(130%)}
+ .fab-option{background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(14px) saturate(130%);backdrop-filter:blur(14px) saturate(130%)}
+}
+@media(prefers-reduced-transparency:reduce){header,#nav-menu,#add-sheet-content,.confirm-box,.help-dialog,.fab-option{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}#nav-menu::backdrop{background:rgba(15,23,42,.22);-webkit-backdrop-filter:none;backdrop-filter:none}}

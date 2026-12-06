@@ -18,7 +18,7 @@
     <link rel="apple-touch-icon" href="icon-192.png">
 
     <!-- CSS -->
-    <link rel="stylesheet" href="style.css?v=2.5">
+    <link rel="stylesheet" href="style.css?v=2.6">
 </head>
 <body>
 
@@ -50,7 +50,7 @@
             <img src="favicon.png" alt="Logo">
             <h1>SplitSync</h1>
         </div>
-        <div class="header-actions"><span class="version">v2.5</span><button class="icon-btn" aria-label="Refresh app" onclick="refreshSplitSync()">↻</button></div></header>
+        <div class="header-actions"><span class="version">v2.6</span><button class="icon-btn" aria-label="Refresh app" onclick="refreshSplitSync()">↻</button></div></header>
     <dialog id="nav-menu" aria-label="Navigation"><div class="nav-heading"><strong>SplitSync</strong><button class="icon-btn" aria-label="Close menu" onclick="this.closest('dialog').close()">×</button></div>
     <button onclick="this.closest('dialog').close()">Overview</button>
     <button onclick="this.closest('dialog').close();openStats()">Dashboard</button>
@@ -59,7 +59,7 @@
     <button onclick="this.closest('dialog').close();showInstallGuide()">Install app</button><button onclick="this.closest('dialog').close();document.getElementById('about-guide').showModal()">About SplitSync</button><button class="nav-exit" onclick="this.closest('dialog').close();logout()">Exit room</button></dialog>
 
     <dialog id="install-guide" class="help-dialog" aria-labelledby="install-title"><div class="nav-heading"><strong id="install-title">Install SplitSync</strong><button class="icon-btn" aria-label="Close" onclick="this.closest('dialog').close()">×</button></div><p>Keep SplitSync on your home screen for quick access.</p><button id="native-install" class="btn" hidden>Install now</button><h3>iPhone / iPad</h3><p>Open in Safari, tap Share, then Add to Home Screen. Tap Add.</p><h3>Android</h3><p>Open in Chrome, tap the three-dot menu, then Install app or Add to Home screen.</p><p id="install-status" role="status"></p><p class="settings-hint">Internet access is required to sync shared finances. Installing does not create a separate copy of your records.</p><button class="btn btn-cancel" onclick="this.closest('dialog').close()">Done</button></dialog>
-    <dialog id="about-guide" class="help-dialog" aria-labelledby="about-title"><div class="nav-heading"><strong id="about-title">About SplitSync</strong><button class="icon-btn" aria-label="Close" onclick="this.closest('dialog').close()">×</button></div><p>Version 2.5 · Shared finance tracker</p><p>Track contributions, expenses, budgets and shared balances in one room.</p><p class="settings-hint">Use the refresh button to check for app updates. Keep your room code private and share it only with trusted members.</p><button class="btn btn-cancel" onclick="this.closest('dialog').close()">Done</button></dialog>
+    <dialog id="about-guide" class="help-dialog" aria-labelledby="about-title"><div class="nav-heading"><strong id="about-title">About SplitSync</strong><button class="icon-btn" aria-label="Close" onclick="this.closest('dialog').close()">×</button></div><p>Version 2.6 · Shared finance tracker</p><p>Track contributions, expenses, budgets and shared balances in one room.</p><p class="settings-hint">Use the refresh button to check for app updates. Keep your room code private and share it only with trusted members.</p><button class="btn btn-cancel" onclick="this.closest('dialog').close()">Done</button></dialog>
     <!-- MAIN -->
     <main><div class="overview-heading"><h2>Overview</h2><div class="room-badge" id="room-display">...</div></div>
         <div class="card">
@@ -198,6 +198,6 @@
     </div>
 
     <!-- LOGIC -->
-    <script type="module" src="app.js?v=2.5"></script>
+    <script type="module" src="app.js?v=2.6"></script>
 </body>
 </html>

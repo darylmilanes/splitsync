@@ -737,10 +737,12 @@ function setMode(mode, locked = false) {
 
 function openAddModal(mode = "burn") {
     document.getElementById('edit-id').value = "";
-    document.getElementById('inp-date').valueAsDate = new Date();
+    const today = new Date();
+    const localDate = [today.getFullYear(), String(today.getMonth()+1).padStart(2,'0'), String(today.getDate()).padStart(2,'0')].join('-');
+    document.getElementById('inp-date').value = localDate;
     document.getElementById('inp-amount').value = '';
     document.getElementById('inp-desc').value = '';
-    setMode(currentMode, false); 
+    setMode(mode, false); 
     document.getElementById('add-modal-overlay').classList.add('open');
     document.getElementById('entry-form-title').focus();
 }
