@@ -960,7 +960,7 @@ document.addEventListener('keydown', event => {
 });
 
 /* v2.4: dismiss native dialogs only when the pointer starts and ends outside */
-for (const id of ['nav-menu','entry-choice']) {
+for (const id of ['nav-menu']) {
     const dialog = document.getElementById(id);
     let outsideStart = false;
     const outside = event => {
@@ -974,3 +974,31 @@ for (const id of ['nav-menu','entry-choice']) {
     });
     dialog.addEventListener('pointercancel', () => { outsideStart = false; });
 }
+
+/* v2.5 floating action speed dial */
+const fabMenu = document.getElementById('fab-menu');
+const fabToggle = document.getElementById('fab-toggle');
+const fabOptions = document.getElementById('fab-options');
+function setFabExpanded(expanded) {
+    if (!expanded && fabOptions.contains(document.activeElement)) fabToggle.focus();
+    fabMenu.classList.toggle('expanded', expanded);
+    fabToggle.setAttribute('aria-expanded', String(expanded));
+    fabToggle.setAttribute('aria-label', expanded ? 'Close transaction options' : 'Add transaction');
+    fabOptions.inert = !expanded;
+    fabOptions.setAttribute('aria-hidden', String(!expanded));
+}
+fabToggle.addEventListener('click', () => setFabExpanded(!fabMenu.classList.contains('expanded')));
+fabOptions.querySelectorAll('[data-entry-mode]').forEach(button => {
+    button.addEventListener('click', () => {
+        setFabExpanded(false);
+        openAddModal(button.dataset.entryMode);
+    });
+});
+document.addEventListener('pointerdown', event => {
+    if (fabMenu.classList.contains('expanded') && !fabMenu.contains(event.target)) setFabExpanded(false);
+});
+document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && fabMenu.classList.contains('expanded')) {
+        setFabExpanded(false); fabToggle.focus();
+    }
+});
