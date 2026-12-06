@@ -216,13 +216,13 @@ function renderSettingsLists() {
         const isChecked = c.isBill ? 'checked' : '';
         const billStatus = c.isBill ? 'Bill' : 'Optional';
         return `
-        <div class="chip" onclick="editCategory('${c.name}')">
-            <span style="flex:1">
+        <div class="chip category-chip" onclick="editCategory('${c.name}')">
+            <span class="category-name" style="flex:1">
                 ${c.name} 
                 <span style="color:var(--text-muted); font-weight:400">(₱${c.amount.toLocaleString()})</span>
             </span>
             <div style="display:flex; align-items:center; gap:10px;">
-                <label style="font-size:10px; color:var(--text-muted); display:flex; align-items:center; gap:4px; cursor:pointer" onclick="event.stopPropagation()">
+                <label style="font-size:12px; color:var(--text-muted); display:flex; align-items:center; gap:4px; cursor:pointer" onclick="event.stopPropagation()">
                     <input type="checkbox" onchange="toggleBill('${c.name}')" ${isChecked}> ${billStatus}
                 </label>
                 <span class="del" onclick="event.stopPropagation(); removeItem('categories', '${c.name}')">&times;</span>
@@ -607,7 +607,7 @@ function renderDashboard() {
 
         <div class="dash-section">
             <h4>Member Breakdown</h4>
-            <table class="dash-table">
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Member breakdown"><table class="dash-table">
                 <thead>
                     <tr>
                         <th>Name</th>
@@ -642,7 +642,7 @@ function renderDashboard() {
                         `;
                     }).join('')}
                 </tbody>
-            </table>
+            </table></div>
         </div>
 
         <div class="dash-section">
@@ -676,10 +676,11 @@ function renderDashboard() {
                         }
 
                         return `
-                            <tr style="${rowStyle}">
+                            <tr class="${stats.spent > (c.amount || 0) ? "over-budget" : ""}">
                                 <td>
                                     ${c.name}
-                                    ${isBill ? '<span style="font-size:10px; color:var(--text-muted); display:block;">(Bill)</span>' : ''}
+                                    ${isBill ? `<span class="bill-note">${stats.spent === 0 && (c.amount || 0) > 0 ? "Pending bill" : "Bill"}</span>` : ""}
+                                    ${(c.amount || 0) > 0 ? `<progress class="budget-progress ${stats.spent > c.amount ? "over" : ""}" max="100" value="${Math.max(0, Math.min(100, stats.spent / c.amount * 100))}" aria-label="Budget utilization"></progress>` : ""}
                                 </td>
                                 <td class="money">₱${(c.amount||0).toLocaleString()}</td>
                                 <td class="money">₱${stats.spent.toLocaleString()}</td>
@@ -688,7 +689,7 @@ function renderDashboard() {
                         `;
                     }).join('')}
                 </tbody>
-            </table>
+            </table></div>
         </div>
     `;
     container.innerHTML = html;

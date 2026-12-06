@@ -50,7 +50,7 @@
             <img src="favicon.png" alt="Logo">
             <h1>SplitSync</h1>
         </div>
-        <div class="header-actions"><span class="version">v2.0</span><button class="icon-btn" aria-label="Refresh app" onclick="location.reload()">↻</button></div></header>
+        <div class="header-actions"><span class="version">v2.1</span><button class="icon-btn" aria-label="Refresh app" onclick="location.reload()">↻</button></div></header>
     <dialog id="nav-menu" aria-label="Navigation"><div class="nav-heading"><strong>SplitSync</strong><button class="icon-btn" aria-label="Close menu" onclick="this.closest('dialog').close()">×</button></div>
     <button onclick="this.closest('dialog').close()">Overview</button>
     <button onclick="this.closest('dialog').close();openStats()">Dashboard</button>
@@ -125,11 +125,11 @@
     </div>
 
     <!-- MODAL: DASHBOARD -->
-    <div id="stats-modal-overlay" class="modal-overlay" onclick="closeModal('stats')">
+    <div id="stats-modal-overlay" class="modal-overlay full-screen" onclick="closeModal('stats')">
         <div class="modal-sheet" onclick="event.stopPropagation()">
             <div class="modal-header">
                 <span class="modal-title">Dashboard</span>
-                <button class="icon-btn" onclick="closeModal('stats')">Close</button>
+                <button class="icon-btn" onclick="closeModal('stats')" aria-label="Back to overview">← Back</button>
             </div>
 
             <div class="toggle-container">
@@ -152,33 +152,33 @@
     </div>
 
     <!-- MODAL: SETTINGS -->
-    <div id="settings-modal-overlay" class="modal-overlay" onclick="closeModal('settings')">
+    <div id="settings-modal-overlay" class="modal-overlay full-screen" onclick="closeModal('settings')">
         <div class="modal-sheet" onclick="event.stopPropagation()">
             <div class="modal-header">
                 <span class="modal-title">Group Settings</span>
-                <button class="icon-btn" onclick="closeModal('settings')">Done</button>
+                <button class="icon-btn" onclick="closeModal('settings')" aria-label="Back to overview">Done</button>
             </div>
 
-            <div class="input-group">
-                <label class="input-label">Total Monthly Target</label>
+            <div class="input-group settings-panel target-panel">
+                <label class="input-label" for="inp-budget-display">Total Monthly Target</label>
                 <input id="inp-budget-display" type="text" class="input-field" disabled style="background:#F1F5F9; color:var(--text-muted)">
             </div>
 
             <!-- Setup Categories -->
-            <div class="input-group">
-                <label class="input-label">Category Budgets (Click to Edit)</label>
+            <div class="input-group settings-panel">
+                <h3>Category budgets</h3><p class="settings-hint">Tap a category to edit its budget. Mark recurring bills using the checkbox.</p>
                 <div class="add-row">
-                    <input id="new-cat-name" class="input-field" style="padding: 10px; font-size: 16px; flex:2" placeholder="Item (e.g. Rent)">
-                    <input id="new-cat-amount" type="number" class="input-field" style="padding: 10px; font-size: 16px; flex:1" placeholder="Amount">
+                    <input aria-label="Category name" id="new-cat-name" class="input-field" style="padding: 10px; font-size: 16px; flex:2" placeholder="Item (e.g. Rent)">
+                    <input aria-label="Category budget" id="new-cat-amount" type="number" class="input-field" style="padding: 10px; font-size: 16px; flex:1" placeholder="Amount">
                     <button class="btn-small" id="btn-add-cat" onclick="addItem('categories')">Add</button>
                 </div>
                 <div id="categories-list" class="chip-list"></div>
             </div>
             
-            <div class="input-group">
-                <label class="input-label">Team Members</label>
+            <div class="input-group settings-panel">
+                <h3>Team members</h3>
                 <div class="add-row">
-                    <input id="new-member" class="input-field" style="padding: 10px; font-size: 16px;" placeholder="Name (e.g. Alice)">
+                    <input aria-label="Member name" id="new-member" class="input-field" style="padding: 10px; font-size: 16px;" placeholder="Name (e.g. Alice)">
                     <button class="btn-small" onclick="addItem('members')">Add</button>
                 </div>
                 <div id="members-list" class="chip-list" style="flex-direction:row; flex-wrap:wrap"></div>
