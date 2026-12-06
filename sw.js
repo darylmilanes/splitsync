@@ -1,4 +1,4 @@
-const CACHE_NAME = "splitsync-v1";
+const CACHE_NAME = "splitsync-v2.0";
 const ASSETS = [
   "./",
   "./index.html",
@@ -11,7 +11,7 @@ const ASSETS = [
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(ASSETS);
+      return cache.addAll(ASSETS).then(() => self.skipWaiting());
     })
   );
 });
@@ -21,10 +21,11 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) => {
       return Promise.all(
-        keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
+        keys.filter((key) => key.startsWith("splitsync-") && key !== CACHE_NAME).map((key) => caches.delete(key))
       );
     })
   );
+  self.clients.claim();
 });
 
 // Fetch Event: Serve from cache first, then network

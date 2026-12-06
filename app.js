@@ -723,7 +723,7 @@ function setMode(mode, locked = false) {
 
         const btn = document.getElementById('btn-save');
         btn.className = `btn btn-save burn`;
-        btn.textContent = document.getElementById('edit-id').value ? 'Update Burn' : 'Burn';
+        btn.textContent = document.getElementById('edit-id').value ? 'Update expense' : 'Save expense';
     } else {
         lblUser.textContent = "Who Gave?";
         grpCat.classList.add('hidden'); 
@@ -732,7 +732,7 @@ function setMode(mode, locked = false) {
 
         const btn = document.getElementById('btn-save');
         btn.className = `btn btn-save fuel`;
-        btn.textContent = document.getElementById('edit-id').value ? 'Update Fuel' : 'Fuel';
+        btn.textContent = document.getElementById('edit-id').value ? 'Update contribution' : 'Save contribution';
     }
 }
 

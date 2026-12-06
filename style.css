@@ -3,13 +3,13 @@
     --primary: #0D9488;
     --primary-light: #CCFBF1;
     --secondary: #334155;
-    --bg: #F8FAFC;
+    --bg: #F6F8FA;
     --surface: #FFFFFF;
     --text: #1E293B;
     --text-muted: #64748B;
-    --danger: #EF4444;
+    --danger: #B42335;
     --danger-light: #FEE2E2;
-    --success: #10B981;
+    --success: #087A55;
     --success-light: #D1FAE5;
     --warning: #F59E0B; /* Orange for Debt Target */
     --info: #3B82F6; 
@@ -228,7 +228,7 @@ main::-webkit-scrollbar { display: none; }
     font-weight: 600; font-size: 14px; border-radius: 10px;
     color: var(--text-muted); cursor: pointer; transition: all 0.2s;
 }
-.toggle-btn.active { background: white; shadow: 0 2px 4px rgba(0,0,0,0.05); color: var(--text); }
+.toggle-btn.active { background: white; box-shadow: 0 2px 4px rgba(0,0,0,0.05); color: var(--text); }
 .toggle-btn.active.burn { color: var(--danger); }
 .toggle-btn.active.fuel { color: var(--success); }
 
@@ -338,3 +338,20 @@ main::-webkit-scrollbar { display: none; }
     font-weight: 700; border-radius: 16px; border: none;
     font-size: 16px; cursor: pointer;
 }
+/* v2.0 compact visual system */
+body{height:100vh;height:100dvh}
+header{gap:8px;padding: max(6px,var(--safe-top)) 12px 6px;flex-shrink:0}
+.brand{flex:1;gap:7px;min-width:0}.brand img{width:24px;height:24px}h1{font-size:19px;color:#115E59}
+.icon-btn{min-width:44px;min-height:44px;padding:8px;font-size:22px}.version{font-size:11px;color:var(--text-muted)}
+.header-actions{gap:2px}.overview-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}.overview-heading h2{font-size:20px;margin:0}
+main{padding:14px 12px calc(80px + var(--safe-bottom));width:100%;max-width:720px;margin:auto;min-height:0}
+.card{border-radius:12px;padding:16px;margin-bottom:18px;box-shadow:none;border:1px solid #E2E8F0;text-align:left}
+.balance-title{text-transform:none;letter-spacing:0;font-size:13px}.balance-amount{font-size:34px;color:#115E59;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;margin:6px 0}
+.status-badge{font-size:12px;padding:4px 8px;border-radius:6px}.section-title{font-size:16px;margin-bottom:8px}
+.swipe-container{margin-bottom:6px;border-radius:10px}.txn-item{padding:11px 12px;border-radius:10px;border-color:#E2E8F0;gap:10px;min-height:54px}.txn-info{min-width:0;overflow-wrap:anywhere}.txn-info h4{font-size:14px}.txn-info p{font-size:12px}.txn-amount{font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fab{width:48px;height:48px;right:16px;bottom:calc(16px + var(--safe-bottom));border:0;box-shadow:0 3px 10px #0f172a26;background:#115E59}.fab svg{width:25px;height:25px}
+.modal-sheet{padding:16px;padding-bottom:calc(16px + var(--safe-bottom));border-radius:16px 16px 0 0;max-height:90dvh;max-width:720px;margin:auto auto 0}.modal-header{margin-bottom:12px}.toggle-container{margin-bottom:14px}.toggle-btn{min-height:44px;padding:12px 6px}.input-group{margin-bottom:12px}.input-group>div{min-width:0}.input-label{margin-bottom:5px}.input-field{min-width:0;min-height:48px;padding:10px 12px;border:1px solid #CBD5E1;border-radius:10px;font-weight:500;background:white}.input-amount{font-size:28px!important;text-align:left;font-variant-numeric:tabular-nums}.btn{min-height:48px;padding:10px;border-radius:10px}.btn-save,.login-btn{background:#115E59}.btn-small{min-height:44px}.chip{border-radius:10px}.add-row>*{min-width:0}
+#login-screen{padding:24px}.login-logo{width:64px;height:64px;margin-bottom:12px}.login-subtitle{margin-bottom:24px}.login-input,.login-btn{border-radius:10px;min-height:48px;margin-bottom:12px}.login-input{padding:12px}
+#nav-menu{position:fixed;inset:0 auto 0 0;margin:0;width:min(300px,85vw);height:100%;max-height:none;border:0;padding:calc(12px + var(--safe-top)) 14px 16px;background:white;color:var(--text);box-shadow:4px 0 24px #0f172a22}#nav-menu::backdrop{background:#0f172a66}.nav-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;color:#115E59}#nav-menu>button{display:block;width:100%;text-align:left;min-height:48px;border:0;background:white;color:var(--text);font-size:15px;padding:12px;border-radius:8px}#nav-menu>button:hover{background:#F1F5F9}#nav-menu>button.nav-exit{color:var(--danger)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #115E59;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
