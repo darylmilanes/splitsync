@@ -72,7 +72,7 @@ document.getElementById('login-code').addEventListener("keypress", (e) => {
 });
 
 document.getElementById('add-sheet-content').addEventListener("keypress", (e) => {
-    if (e.key === "Enter" && e.target.tagName !== 'TEXTAREA') {
+    if (e.key === "Enter" && !['TEXTAREA','BUTTON','SELECT'].includes(e.target.tagName)) {
         e.preventDefault(); 
         saveTransaction();
     }
@@ -899,3 +899,65 @@ function attachSwipeListeners(element, id) {
     container.querySelector('.swipe-bg.delete').onclick = () => deleteTxn(id);
     container.querySelector('.swipe-bg.edit').onclick = () => editTxn(id);
 }
+
+/* v2.3 PWA and accessibility helpers */
+let installPrompt = null;
+let refreshing = false;
+window.addEventListener('beforeinstallprompt', event => {
+    event.preventDefault(); installPrompt = event;
+    document.getElementById('native-install').hidden = false;
+});
+window.addEventListener('appinstalled', () => {
+    installPrompt = null;
+    document.getElementById('native-install').hidden = true;
+    document.getElementById('install-status').textContent = 'SplitSync installed.';
+});
+window.showInstallGuide = () => {
+    const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    document.getElementById('native-install').hidden = installed || !installPrompt;
+    document.getElementById('install-status').textContent = installed ? 'You are already using the installed app.' : '';
+    document.getElementById('install-guide').showModal();
+};
+document.getElementById('native-install').addEventListener('click', async () => {
+    if (!installPrompt) return;
+    const prompt = installPrompt; installPrompt = null;
+    try { await prompt.prompt(); await prompt.userChoice; } catch (error) { console.warn(error); }
+    document.getElementById('native-install').hidden = true;
+});
+window.refreshSplitSync = async () => {
+    if (refreshing) return;
+    if (!navigator.onLine) { showToast('Connect to the internet to refresh.', 'error'); return; }
+    refreshing = true;
+    try {
+        if ('serviceWorker' in navigator) {
+            const registration = await navigator.serviceWorker.getRegistration();
+            if (registration) {
+                await registration.update();
+                const worker = registration.installing || registration.waiting;
+                if (worker && worker.state !== 'activated' && worker.state !== 'redundant') {
+                    await new Promise(resolve => {
+                        const done = () => { if (['activated','redundant'].includes(worker.state)) resolve(); };
+                        worker.addEventListener('statechange', done);
+                        setTimeout(resolve, 5000); done();
+                    });
+                }
+            }
+        }
+    } catch (error) { console.warn('Update check failed:', error); }
+    location.reload();
+};
+document.getElementById('code-visibility').addEventListener('click', event => {
+    const input = document.getElementById('login-code');
+    const visible = input.type === 'password';
+    input.type = visible ? 'text' : 'password';
+    event.currentTarget.textContent = visible ? 'Hide' : 'Show';
+    event.currentTarget.setAttribute('aria-pressed', String(visible));
+    event.currentTarget.setAttribute('aria-label', visible ? 'Hide room code' : 'Show room code');
+});
+document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || document.querySelector('dialog[open]')) return;
+    if (document.getElementById('confirm-modal-overlay').classList.contains('open')) closeConfirm(false);
+    else for (const type of ['add','stats','settings']) {
+        if (document.getElementById(type+'-modal-overlay').classList.contains('open')) { closeModal(type); break; }
+    }
+});

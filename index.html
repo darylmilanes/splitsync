@@ -18,12 +18,12 @@
     <link rel="apple-touch-icon" href="icon-192.png">
 
     <!-- CSS -->
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=2.3">
 </head>
 <body>
 
     <!-- TOAST & MODALS -->
-    <div id="toast-container"></div>
+    <div id="toast-container" role="status" aria-live="polite"></div>
     <div id="confirm-modal-overlay" class="confirm-modal-overlay">
         <div class="confirm-box">
             <div class="confirm-title" id="confirm-title">Confirm</div>
@@ -40,7 +40,7 @@
         <img src="icon-512.png" class="login-logo" alt="Logo">
         <div class="login-title">SplitSync</div>
         <div class="login-subtitle">Enter the code to access<br>your shared finances.</div>
-        <input type="password" aria-label="Room access code" id="login-code" class="login-input" placeholder="CODE" maxlength="10" />
+        <div class="login-code-wrap"><input type="password" aria-label="Room access code" id="login-code" class="login-input" placeholder="CODE" maxlength="10" /><button type="button" id="code-visibility" aria-label="Show room code" aria-pressed="false">Show</button></div>
         <button class="login-btn" onclick="attemptLogin()">Enter</button>
     </div>
 
@@ -50,14 +50,16 @@
             <img src="favicon.png" alt="Logo">
             <h1>SplitSync</h1>
         </div>
-        <div class="header-actions"><span class="version">v2.2</span><button class="icon-btn" aria-label="Refresh app" onclick="location.reload()">↻</button></div></header>
+        <div class="header-actions"><span class="version">v2.3</span><button class="icon-btn" aria-label="Refresh app" onclick="refreshSplitSync()">↻</button></div></header>
     <dialog id="nav-menu" aria-label="Navigation"><div class="nav-heading"><strong>SplitSync</strong><button class="icon-btn" aria-label="Close menu" onclick="this.closest('dialog').close()">×</button></div>
     <button onclick="this.closest('dialog').close()">Overview</button>
     <button onclick="this.closest('dialog').close();openStats()">Dashboard</button>
     <button onclick="this.closest('dialog').close();openSettings()">Group settings</button>
-    <button onclick="this.closest('dialog').close();location.reload()">Refresh app</button>
-    <button class="nav-exit" onclick="this.closest('dialog').close();logout()">Exit room</button></dialog>
+    <button onclick="this.closest('dialog').close();refreshSplitSync()">Refresh app</button>
+    <button onclick="this.closest('dialog').close();showInstallGuide()">Install app</button><button onclick="this.closest('dialog').close();document.getElementById('about-guide').showModal()">About SplitSync</button><button class="nav-exit" onclick="this.closest('dialog').close();logout()">Exit room</button></dialog>
 
+    <dialog id="install-guide" class="help-dialog" aria-labelledby="install-title"><div class="nav-heading"><strong id="install-title">Install SplitSync</strong><button class="icon-btn" aria-label="Close" onclick="this.closest('dialog').close()">×</button></div><p>Keep SplitSync on your home screen for quick access.</p><button id="native-install" class="btn" hidden>Install now</button><h3>iPhone / iPad</h3><p>Open in Safari, tap Share, then Add to Home Screen. Tap Add.</p><h3>Android</h3><p>Open in Chrome, tap the three-dot menu, then Install app or Add to Home screen.</p><p id="install-status" role="status"></p><p class="settings-hint">Internet access is required to sync shared finances. Installing does not create a separate copy of your records.</p><button class="btn btn-cancel" onclick="this.closest('dialog').close()">Done</button></dialog>
+    <dialog id="about-guide" class="help-dialog" aria-labelledby="about-title"><div class="nav-heading"><strong id="about-title">About SplitSync</strong><button class="icon-btn" aria-label="Close" onclick="this.closest('dialog').close()">×</button></div><p>Version 2.3 · Shared finance tracker</p><p>Track contributions, expenses, budgets and shared balances in one room.</p><p class="settings-hint">Use the refresh button to check for app updates. Keep your room code private and share it only with trusted members.</p><button class="btn btn-cancel" onclick="this.closest('dialog').close()">Done</button></dialog>
     <!-- MAIN -->
     <main><div class="overview-heading"><h2>Overview</h2><div class="room-badge" id="room-display">...</div></div>
         <div class="card">
@@ -84,8 +86,8 @@
         <div class="modal-sheet" id="add-sheet-content" onclick="event.stopPropagation()">
             
             <div class="toggle-container" id="mode-toggle">
-                <div id="tab-burn" class="toggle-btn active burn" onclick="setMode('burn')">Expense</div>
-                <div id="tab-fuel" class="toggle-btn" onclick="setMode('fuel')">Contribution</div>
+                <button type="button" id="tab-burn" class="toggle-btn active burn" onclick="setMode('burn')">Expense</button>
+                <button type="button" id="tab-fuel" class="toggle-btn" onclick="setMode('fuel')">Contribution</button>
             </div>
 
             <!-- Date Field (Shared) -->
@@ -136,16 +138,16 @@
             </div>
 
             <div class="toggle-container">
-                <div id="tab-month" class="toggle-btn active" onclick="setStatsView('month')">Monthly</div>
-                <div id="tab-year" class="toggle-btn" onclick="setStatsView('year')">Yearly</div>
+                <button type="button" id="tab-month" class="toggle-btn active" onclick="setStatsView('month')">Monthly</button>
+                <button type="button" id="tab-year" class="toggle-btn" onclick="setStatsView('year')">Yearly</button>
             </div>
             
             <div class="filter-controls">
-                <button class="nav-btn" onclick="changeStatsPeriod(-1)">
+                <button class="nav-btn" aria-label="Previous period" onclick="changeStatsPeriod(-1)">
                     <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
                 </button>
                 <span id="period-display" class="period-display">...</span>
-                <button class="nav-btn" onclick="changeStatsPeriod(1)">
+                <button class="nav-btn" aria-label="Next period" onclick="changeStatsPeriod(1)">
                     <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
                 </button>
             </div>
@@ -194,6 +196,6 @@
     </div>
 
     <!-- LOGIC -->
-    <script type="module" src="app.js"></script>
+    <script type="module" src="app.js?v=2.3"></script>
 </body>
 </html>

@@ -1,41 +1,18 @@
-const CACHE_NAME = "splitsync-v2.2";
-const ASSETS = [
-  "./",
-  "./index.html",
-  "./favicon.png",
-  "./icon-192.png",
-  "./icon-512.png"
-];
-
-// Install Event: Cache files
-self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(ASSETS).then(() => self.skipWaiting());
-    })
-  );
+const CACHE_NAME = "splitsync-v2.3";
+const ASSETS = ["./","./index.html","./style.css?v=2.3","./app.js?v=2.3","./manifest.json","./favicon.png","./icon-192.png","./icon-512.png"];
+const assetURLs = new Set(ASSETS.map(path => new URL(path,self.registration.scope).href));
+self.addEventListener("install", event => {
+  event.waitUntil((async()=>{const cache=await caches.open(CACHE_NAME);await cache.addAll(ASSETS.map(path=>new Request(new URL(path,self.registration.scope),{cache:"reload"})));await self.skipWaiting();})());
 });
-
-// Activate Event: Clean up old caches
-self.addEventListener("activate", (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) => {
-      return Promise.all(
-        keys.filter((key) => key.startsWith("splitsync-") && key !== CACHE_NAME).map((key) => caches.delete(key))
-      );
-    })
-  );
-  self.clients.claim();
+self.addEventListener("activate", event => {
+  event.waitUntil((async()=>{for(const key of await caches.keys()){if(key.startsWith("splitsync-")&&key!==CACHE_NAME)await caches.delete(key);}await self.clients.claim();})());
 });
-
-// Fetch Event: Serve from cache first, then network
-self.addEventListener("fetch", (event) => {
-  // We only cache local files, not the Firebase data requests
-  if (!event.request.url.startsWith("http")) return;
-
-  event.respondWith(
-    caches.match(event.request).then((cachedResponse) => {
-      return cachedResponse || fetch(event.request);
-    })
-  );
+self.addEventListener("fetch", event => {
+  const request=event.request;
+  if(request.method!=="GET" || !request.url.startsWith(self.registration.scope))return;
+  if(request.mode==="navigate"){
+    event.respondWith((async()=>{try{return await fetch(request,{cache:"no-cache"});}catch(error){const cache=await caches.open(CACHE_NAME);return await cache.match(new URL("./index.html",self.registration.scope)) || Response.error();}})());return;
+  }
+  if(!assetURLs.has(request.url))return;
+  event.respondWith((async()=>{const cache=await caches.open(CACHE_NAME);return await cache.match(request)||fetch(request);})());
 });
