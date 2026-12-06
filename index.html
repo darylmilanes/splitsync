@@ -18,7 +18,7 @@
     <link rel="apple-touch-icon" href="icon-192.png">
 
     <!-- CSS -->
-    <link rel="stylesheet" href="style.css?v=2.6">
+    <link rel="stylesheet" href="style.css?v=2.7">
 </head>
 <body>
 
@@ -50,16 +50,16 @@
             <img src="favicon.png" alt="Logo">
             <h1>SplitSync</h1>
         </div>
-        <div class="header-actions"><span class="version">v2.6</span><button class="icon-btn" aria-label="Refresh app" onclick="refreshSplitSync()">↻</button></div></header>
+        <div class="header-actions"><span class="version">v2.7</span><button class="icon-btn" aria-label="Refresh app" onclick="refreshSplitSync()">↻</button></div></header>
     <dialog id="nav-menu" aria-label="Navigation"><div class="nav-heading"><strong>SplitSync</strong><button class="icon-btn" aria-label="Close menu" onclick="this.closest('dialog').close()">×</button></div>
-    <button onclick="this.closest('dialog').close()">Overview</button>
-    <button onclick="this.closest('dialog').close();openStats()">Dashboard</button>
-    <button onclick="this.closest('dialog').close();openSettings()">Group settings</button>
-    <button onclick="this.closest('dialog').close();refreshSplitSync()">Refresh app</button>
-    <button onclick="this.closest('dialog').close();showInstallGuide()">Install app</button><button onclick="this.closest('dialog').close();document.getElementById('about-guide').showModal()">About SplitSync</button><button class="nav-exit" onclick="this.closest('dialog').close();logout()">Exit room</button></dialog>
+    <button onclick="this.closest('dialog').close()"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-7 9 7v10h-6v-6H9v6H3z"/></svg><span>Overview</span></button>
+    <button onclick="this.closest('dialog').close();openStats()"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16M9 15v-4m5 4V7m5 8V4"/></svg><span>Dashboard</span></button>
+    <button onclick="this.closest('dialog').close();openSettings()"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M5 5l14 14M5 19L19 5"/></svg><span>Group settings</span></button>
+    <div class="nav-section-label">App</div><button onclick="this.closest('dialog').close();refreshSplitSync()"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M4 17v-5h5M5 8a8 8 0 0 1 13-3l2 3M19 16a8 8 0 0 1-13 3l-2-3"/></svg><span>Refresh app</span></button>
+    <button onclick="this.closest('dialog').close();showInstallGuide()"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg><span>Install app</span></button><button onclick="this.closest('dialog').close();document.getElementById('about-guide').showModal()"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 11v6m0-10h.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18"/></svg><span>About SplitSync</span></button><div class="nav-section-label">Room</div><button class="nav-exit" onclick="this.closest('dialog').close();logout()"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H4v16h6m4-13 5 5-5 5m-6-5h11"/></svg><span>Exit room</span></button><div class="nav-version">SplitSync · v2.7</div></dialog>
 
     <dialog id="install-guide" class="help-dialog" aria-labelledby="install-title"><div class="nav-heading"><strong id="install-title">Install SplitSync</strong><button class="icon-btn" aria-label="Close" onclick="this.closest('dialog').close()">×</button></div><p>Keep SplitSync on your home screen for quick access.</p><button id="native-install" class="btn" hidden>Install now</button><h3>iPhone / iPad</h3><p>Open in Safari, tap Share, then Add to Home Screen. Tap Add.</p><h3>Android</h3><p>Open in Chrome, tap the three-dot menu, then Install app or Add to Home screen.</p><p id="install-status" role="status"></p><p class="settings-hint">Internet access is required to sync shared finances. Installing does not create a separate copy of your records.</p><button class="btn btn-cancel" onclick="this.closest('dialog').close()">Done</button></dialog>
-    <dialog id="about-guide" class="help-dialog" aria-labelledby="about-title"><div class="nav-heading"><strong id="about-title">About SplitSync</strong><button class="icon-btn" aria-label="Close" onclick="this.closest('dialog').close()">×</button></div><p>Version 2.6 · Shared finance tracker</p><p>Track contributions, expenses, budgets and shared balances in one room.</p><p class="settings-hint">Use the refresh button to check for app updates. Keep your room code private and share it only with trusted members.</p><button class="btn btn-cancel" onclick="this.closest('dialog').close()">Done</button></dialog>
+    <dialog id="about-guide" class="help-dialog" aria-labelledby="about-title"><div class="nav-heading"><strong id="about-title">About SplitSync</strong><button class="icon-btn" aria-label="Close" onclick="this.closest('dialog').close()">×</button></div><p>Version 2.7 · Shared finance tracker</p><p>Track contributions, expenses, budgets and shared balances in one room.</p><p class="settings-hint">Use the refresh button to check for app updates. Keep your room code private and share it only with trusted members.</p><button class="btn btn-cancel" onclick="this.closest('dialog').close()">Done</button></dialog>
     <!-- MAIN -->
     <main><div class="overview-heading"><h2>Overview</h2><div class="room-badge" id="room-display">...</div></div>
         <div class="card">
@@ -198,6 +198,6 @@
     </div>
 
     <!-- LOGIC -->
-    <script type="module" src="app.js?v=2.6"></script>
+    <script type="module" src="app.js?v=2.7"></script>
 </body>
 </html>
