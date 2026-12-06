@@ -400,7 +400,7 @@ async function saveTransaction() {
     } finally {
         btnSave.classList.remove('btn-disabled');
         document.getElementById('edit-id').value = "";
-        setMode(currentMode, false);
+        setMode(mode, false);
     }
 }
 
@@ -699,12 +699,9 @@ function renderDashboard() {
 // --- UI & SWIPE ---
 function setMode(mode, locked = false) {
     currentMode = mode;
-    const container = document.getElementById('mode-toggle');
-    if (locked) container.classList.add('locked');
-    else container.classList.remove('locked');
-
-    document.getElementById('tab-burn').className = `toggle-btn ${mode === 'burn' ? 'active burn' : ''}`;
-    document.getElementById('tab-fuel').className = `toggle-btn ${mode === 'fuel' ? 'active fuel' : ''}`;
+    const title = document.getElementById('entry-form-title');
+    title.textContent = (locked ? 'Edit ' : 'Add ') + (mode === 'burn' ? 'expense' : 'contribution');
+    document.getElementById('add-sheet-content').dataset.entryMode = mode;
     
     const userSel = document.getElementById('inp-user');
     const catSel = document.getElementById('inp-cat');
@@ -738,14 +735,14 @@ function setMode(mode, locked = false) {
     }
 }
 
-function openAddModal() {
+function openAddModal(mode = "burn") {
     document.getElementById('edit-id').value = "";
     document.getElementById('inp-date').valueAsDate = new Date();
     document.getElementById('inp-amount').value = '';
     document.getElementById('inp-desc').value = '';
     setMode(currentMode, false); 
     document.getElementById('add-modal-overlay').classList.add('open');
-    document.getElementById('inp-amount').focus();
+    document.getElementById('entry-form-title').focus();
 }
 
 function closeModal(type) {
@@ -961,3 +958,19 @@ document.addEventListener('keydown', event => {
         if (document.getElementById(type+'-modal-overlay').classList.contains('open')) { closeModal(type); break; }
     }
 });
+
+/* v2.4: dismiss native dialogs only when the pointer starts and ends outside */
+for (const id of ['nav-menu','entry-choice']) {
+    const dialog = document.getElementById(id);
+    let outsideStart = false;
+    const outside = event => {
+        const r = dialog.getBoundingClientRect();
+        return event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom;
+    };
+    dialog.addEventListener('pointerdown', event => { outsideStart = event.target === dialog && outside(event); });
+    dialog.addEventListener('click', event => {
+        if (outsideStart && event.target === dialog && outside(event)) dialog.close();
+        outsideStart = false;
+    });
+    dialog.addEventListener('pointercancel', () => { outsideStart = false; });
+}
