@@ -139,6 +139,7 @@ function attemptLogin() {
 }
 
 function logout() {
+    resetHistoryFilters();
     showConfirm("Exit Group", "You will need the code to enter again.", () => {
         localStorage.removeItem('splitsync_room_id');
         currentRoom = null;
@@ -782,30 +783,74 @@ function renderList(transactions) {
     if (bal >= 0) statusDiv.innerHTML = `<span class="status-badge" style="background: var(--success-light); color: var(--success);">Pool is Safe</span>`;
     else statusDiv.innerHTML = `<span class="status-badge" style="background: var(--danger-light); color: var(--danger);">Pool Deficit</span>`;
 
+    renderHistory(transactions);
+}
+
+function historyDate(t) {
+    if (t.txnDate) {
+        const p = t.txnDate.split('-').map(Number);
+        return new Date(p[0], p[1]-1, p[2]);
+    }
+    if (t.timestamp && typeof t.timestamp.toDate === 'function') return t.timestamp.toDate();
+    const d = new Date(t.dateString || '');
+    return Number.isNaN(d.getTime()) ? null : d;
+}
+function historyEscape(value) {
+    return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+function historyOptions(id, values, label) {
+    const select = document.getElementById(id);
+    const previous = select.value;
+    select.replaceChildren(new Option(label, ''));
+    [...new Set(values.filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b))).forEach(v=>select.add(new Option(v,v)));
+    if ([...select.options].some(o=>o.value===previous)) select.value=previous;
+}
+function renderHistory(transactions = allTransactions) {
     const list = document.getElementById('transaction-list');
-    if (transactions.length === 0) { list.innerHTML = '<div class="empty-state">No transactions yet.<br>Tap + to start.</div>'; return; }
-
-    list.innerHTML = transactions.map(t => `
-        <div class="swipe-container" id="txn-${t.id}">
-            <div class="swipe-bg edit">Edit</div>
-            <div class="swipe-bg delete">Delete</div>
-            <div class="txn-item">
-                <div class="txn-info">
-                    <h4>${t.desc}</h4>
-                    <p>${t.user} ${t.category ? '• '+t.category : ''} • ${t.dateString || 'Today'}</p>
-                </div>
-                <div class="txn-amount ${t.type} ${t.amount < 0 ? 'negative' : ''}">
-                    ${t.type === 'burn' ? '-' : (t.amount < 0 ? '' : '+')}₱${Math.abs(t.amount).toLocaleString(undefined, {minimumFractionDigits: 2})}
-                </div>
-            </div>
-        </div>
-    `).join('');
-
-    transactions.forEach(t => {
-        const el = document.getElementById(`txn-${t.id}`).querySelector('.txn-item');
-        attachSwipeListeners(el, t.id);
+    historyOptions('history-member', transactions.map(t=>t.user), 'All members');
+    historyOptions('history-category', transactions.map(t=>t.category), 'All categories');
+    const search = document.getElementById('history-search').value.trim().toLowerCase();
+    const type = document.getElementById('history-type').value;
+    const member = document.getElementById('history-member').value;
+    const category = document.getElementById('history-category').value;
+    const visible = transactions.filter(t => (!type || t.type===type) && (!member || t.user===member) && (!category || t.category===category) && (!search || [t.desc,t.user,t.category,t.amount,t.txnDate,t.dateString,t.type==='fuel'?'contribution':'expense'].some(v=>String(v??'').toLowerCase().includes(search))));
+    visible.sort((a,b)=>(historyDate(b)?.getTime() ?? -Infinity)-(historyDate(a)?.getTime() ?? -Infinity));
+    document.getElementById('history-count').textContent = visible.length + ' of ' + transactions.length + ' transactions';
+    if (!visible.length) {
+        list.innerHTML = '<div class="empty-state">'+(transactions.length?'No matching transactions. Try clearing filters.':'No transactions yet. Tap + to start.')+'</div>';
+        return;
+    }
+    let previous = null;
+    list.innerHTML = visible.map(t=>{
+        const date = historyDate(t);
+        const key = date && !Number.isNaN(date.getTime()) ? date.toDateString() : 'Unknown date';
+        const heading = key!==previous ? '<h3 class="history-date">'+historyEscape(key==='Unknown date'?key:date.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric',year:'numeric'}))+'</h3>' : '';
+        previous=key;
+        const sign = t.type==='burn' ? '-' : (t.amount<0?'−':'+');
+        return heading + `<div class="swipe-container" id="txn-${historyEscape(t.id)}">
+            <button type="button" class="swipe-bg edit">Edit</button><button type="button" class="swipe-bg delete">Delete</button>
+            <div class="txn-item" role="button" tabindex="0" aria-label="Edit transaction">
+                <div class="txn-info"><h4>${historyEscape(t.desc || t.category || (t.type==='fuel'?'Contribution':'Expense'))}</h4><p>${historyEscape(t.user)}${t.category?' • '+historyEscape(t.category):''}</p></div>
+                <div class="txn-amount ${t.type==='fuel'?'fuel':'burn'} ${t.amount<0?'negative':''}">${sign}₱${Math.abs(t.amount).toLocaleString(undefined,{minimumFractionDigits:2})}</div>
+            </div></div>`;
+    }).join('');
+    visible.forEach(t=>{
+        const el=document.getElementById('txn-'+t.id).querySelector('.txn-item');
+        attachSwipeListeners(el,t.id);
+        el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();editTxn(t.id);}});
     });
 }
+function resetHistoryFilters() {
+    ['history-search','history-type','history-member','history-category'].forEach(id=>document.getElementById(id).value='');
+}
+document.getElementById('history-search').addEventListener('input',()=>renderHistory());
+['history-type','history-member','history-category'].forEach(id=>document.getElementById(id).addEventListener('change',()=>renderHistory()));
+document.getElementById('history-clear').addEventListener('click',()=>{resetHistoryFilters();renderHistory();});
+document.getElementById('filter-toggle').addEventListener('click',e=>{
+    const panel=document.getElementById('history-filters');
+    panel.hidden=!panel.hidden;
+    e.currentTarget.setAttribute('aria-expanded',String(!panel.hidden));
+});
 
 function deleteTxn(id) {
     showConfirm("Delete Item", "Cannot undo.", async () => {
@@ -830,15 +875,15 @@ function editTxn(id) {
         if(!isNaN(d)) document.getElementById('inp-date').valueAsDate = d;
     }
     document.getElementById('add-modal-overlay').classList.add('open');
-    const row = document.getElementById(`txn-${id}`).querySelector('.txn-item');
+    const row = document.getElementById(`txn-${id}`)?.querySelector('.txn-item');
     if(row) row.style.transform = 'translateX(0)';
 }
 
 function attachSwipeListeners(element, id) {
-    let touchStartX = 0; let currentX = 0; const threshold = 80;
-    element.addEventListener('touchstart', (e) => { touchStartX = e.changedTouches[0].screenX; element.style.transition = 'none'; }, {passive: true});
+    let touchStartX = 0; let currentX = 0; let moved = false; const threshold = 80;
+    element.addEventListener('touchstart', (e) => { touchStartX = e.changedTouches[0].screenX; currentX = 0; moved = false; element.style.transition = 'none'; }, {passive: true});
     element.addEventListener('touchmove', (e) => { 
-        currentX = e.changedTouches[0].screenX - touchStartX;
+        currentX = e.changedTouches[0].screenX - touchStartX; if(Math.abs(currentX)>10) moved=true;
         if (currentX < -150) currentX = -150; if (currentX > 150) currentX = 150;
         element.style.transform = `translateX(${currentX}px)`;
     }, {passive: true});
@@ -848,6 +893,8 @@ function attachSwipeListeners(element, id) {
         else if (currentX > threshold) element.style.transform = `translateX(100px)`;
         else element.style.transform = `translateX(0px)`;
     });
+    element.addEventListener('touchcancel',()=>{moved=true;currentX=0;element.style.transform='translateX(0)';});
+    element.addEventListener('click',()=>{if(!moved) editTxn(id); moved=false;});
     const container = element.parentElement;
     container.querySelector('.swipe-bg.delete').onclick = () => deleteTxn(id);
     container.querySelector('.swipe-bg.edit').onclick = () => editTxn(id);

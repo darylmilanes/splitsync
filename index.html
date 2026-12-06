@@ -50,7 +50,7 @@
             <img src="favicon.png" alt="Logo">
             <h1>SplitSync</h1>
         </div>
-        <div class="header-actions"><span class="version">v2.1</span><button class="icon-btn" aria-label="Refresh app" onclick="location.reload()">↻</button></div></header>
+        <div class="header-actions"><span class="version">v2.2</span><button class="icon-btn" aria-label="Refresh app" onclick="location.reload()">↻</button></div></header>
     <dialog id="nav-menu" aria-label="Navigation"><div class="nav-heading"><strong>SplitSync</strong><button class="icon-btn" aria-label="Close menu" onclick="this.closest('dialog').close()">×</button></div>
     <button onclick="this.closest('dialog').close()">Overview</button>
     <button onclick="this.closest('dialog').close();openStats()">Dashboard</button>
@@ -66,7 +66,10 @@
             <div id="status-display"><span style="color: var(--text-muted); font-size: 14px;">Syncing...</span></div>
         </div>
 
-        <span class="section-title">Latest Activity</span>
+        <div class="history-heading"><span class="section-title">Transactions</span><button type="button" id="filter-toggle" class="filter-button" aria-expanded="false" aria-controls="history-filters">Filters</button></div>
+        <div class="history-search"><input type="search" id="history-search" placeholder="Search transactions" aria-label="Search transactions"><button type="button" id="history-clear" aria-label="Clear search and filters">Clear</button></div>
+        <div id="history-filters" hidden><label>Type<select id="history-type"><option value="">All types</option><option value="burn">Expense</option><option value="fuel">Contribution</option></select></label><label>Member<select id="history-member"><option value="">All members</option></select></label><label>Category<select id="history-category"><option value="">All categories</option></select></label></div>
+        <div id="history-count" aria-live="polite"></div>
         <div id="transaction-list">
             <div class="loading-spinner">Connecting to SplitSync Cloud...</div>
         </div>
