@@ -427,3 +427,11 @@ select.input-field,#history-filters select{padding-right:30px;text-overflow:elli
 @supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){#nav-menu{background:linear-gradient(115deg,rgba(222,229,231,.56),rgba(255,255,255,.70) 72%,rgba(250,252,252,.54));-webkit-backdrop-filter:blur(32px) saturate(125%);backdrop-filter:blur(32px) saturate(125%)}#nav-menu::backdrop{background:rgba(247,249,250,.22);-webkit-backdrop-filter:blur(18px) saturate(115%);backdrop-filter:blur(18px) saturate(115%)}}
 @media(prefers-reduced-transparency:reduce){#nav-menu{background:#f7f8f9;-webkit-backdrop-filter:none;backdrop-filter:none}#nav-menu::backdrop{background:rgba(15,23,42,.22);-webkit-backdrop-filter:none;backdrop-filter:none}}
 @media(max-width:360px){.txn-item{padding-inline:16px}.input-field,#inp-date{padding-inline:15px}.stat-card{padding:12px}.modal-sheet{padding-inline:14px}}
+
+/* Dashboard pool balance highlight */
+main .card:has(> #pool-balance) {
+    background: linear-gradient(135deg, #CCFBF1 0%, #99F6E4 100%);
+    border-color: transparent;
+}
+main .card:has(> #pool-balance) .balance-title { color: #115E59; }
+main .card:has(> #pool-balance) .balance-amount { color: #134E4A; }
