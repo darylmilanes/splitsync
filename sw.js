@@ -1,4 +1,4 @@
-const CACHE_NAME = "splitsync-v2.7";
+const CACHE_NAME = "splitsync-v2.7-pool-color";
 const ASSETS = ["./","./index.html","./style.css?v=2.7","./app.js?v=2.7","./manifest.json","./favicon.png","./icon-192.png","./icon-512.png"];
 const assetURLs = new Set(ASSETS.map(path => new URL(path,self.registration.scope).href));
 self.addEventListener("install", event => {
