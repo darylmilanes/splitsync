@@ -173,7 +173,7 @@ function calculateTotalBudget() {
     let total = 0;
     configData.categories.forEach(c => total += (c.amount || 0));
     configData.budget = total;
-    document.getElementById('inp-budget-display').value = `₱${total.toLocaleString()}`;
+    document.getElementById('inp-budget-display').value = `₱${money(total)}`;
 }
 
 async function saveConfig() {
@@ -197,6 +197,16 @@ async function saveConfig() {
     } catch (e) { showToast("Error saving", "error"); }
 }
 
+const pesoFormat = new Intl.NumberFormat('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+function money(value) { return pesoFormat.format(Number(value)); }
+
+for (const id of ['inp-amount', 'new-cat-amount']) {
+    const field = document.getElementById(id);
+    field.addEventListener('blur', () => {
+        if (Number.isFinite(field.valueAsNumber)) field.value = field.valueAsNumber.toFixed(2);
+    });
+}
+
 function openSettings() {
     editingCategoryName = null;
     document.getElementById('btn-add-cat').textContent = "Add";
@@ -207,9 +217,20 @@ function openSettings() {
 
 function renderSettingsLists() {
     const mList = document.getElementById('members-list');
-    mList.innerHTML = configData.members.map(m => 
-        `<div class="chip">${m} <span class="del" onclick="removeItem('members', '${m}')">&times;</span></div>`
-    ).join('');
+    mList.replaceChildren(...configData.members.map(name => {
+        const row = document.createElement('div');
+        row.className = 'chip';
+        const label = document.createElement('span');
+        label.textContent = name;
+        const remove = document.createElement('button');
+        remove.className = 'del';
+        remove.type = 'button';
+        remove.textContent = '×';
+        remove.setAttribute('aria-label', 'Remove ' + name);
+        remove.onclick = () => removeItem('members', name);
+        row.append(label, remove);
+        return row;
+    }));
 
     const cList = document.getElementById('categories-list');
     
@@ -220,7 +241,7 @@ function renderSettingsLists() {
         <div class="chip category-chip" onclick="editCategory('${c.name}')">
             <span class="category-name" style="flex:1">
                 ${c.name} 
-                <span style="color:var(--text-muted); font-weight:400">(₱${c.amount.toLocaleString()})</span>
+                <span style="color:var(--text-muted); font-weight:400">(₱${money(c.amount)})</span>
             </span>
             <div style="display:flex; align-items:center; gap:10px;">
                 <label style="font-size:12px; color:var(--text-muted); display:flex; align-items:center; gap:4px; cursor:pointer" onclick="event.stopPropagation()">
@@ -245,7 +266,7 @@ function editCategory(name) {
     const cat = configData.categories.find(c => c.name === name);
     if (cat) {
         document.getElementById('new-cat-name').value = cat.name;
-        document.getElementById('new-cat-amount').value = cat.amount;
+        document.getElementById('new-cat-amount').value = Number(cat.amount).toFixed(2);
         editingCategoryName = name;
         document.getElementById('btn-add-cat').textContent = "Update";
         document.getElementById('new-cat-name').focus();
@@ -592,15 +613,15 @@ function renderDashboard() {
                 <div class="stat-card">
                     <div class="stat-label">Total Target</div>
                     <div class="stat-value" style="color:var(--text)">
-                        ₱${setBudget.toLocaleString()}
+                        ₱${money(setBudget)}
                         ${effectiveViewBudget > setBudget ? '<span style="font-size:10px; display:block; color:var(--warning)">(Over Limit)</span>' : ''}
                     </div>
                 </div>
                 <div class="stat-card">
                     <div class="stat-label">Spent + Pending Bills</div>
                     <div class="stat-value burn">
-                        ₱${(totalBurn + totalPendingBills).toLocaleString()}
-                        ${totalPendingBills > 0 ? `<span style="font-size:10px; display:block; color:var(--text-muted)">Inc. ₱${totalPendingBills.toLocaleString()} unpaid bills</span>` : ''}
+                        ₱${money((totalBurn + totalPendingBills))}
+                        ${totalPendingBills > 0 ? `<span style="font-size:10px; display:block; color:var(--text-muted)">Inc. ₱${money(totalPendingBills)} unpaid bills</span>` : ''}
                     </div>
                 </div>
             </div>
@@ -628,16 +649,16 @@ function renderDashboard() {
                         
                         let toGiveHtml = '';
                         if (toGive > 0) {
-                            toGiveHtml = `<span class="neg">-₱${toGive.toLocaleString()}</span>`;
+                            toGiveHtml = `<span class="neg">-₱${money(toGive)}</span>`;
                         } else {
-                            toGiveHtml = `<span class="pos">₱${Math.abs(toGive).toLocaleString()}</span>`;
+                            toGiveHtml = `<span class="pos">₱${money(Math.abs(toGive))}</span>`;
                         }
 
                         return `
                             <tr>
                                 <td>${name}</td>
-                                <td class="money ${targetClass}">₱${adjustedTarget.toLocaleString(undefined, {maximumFractionDigits:0})}</td>
-                                <td class="money">₱${paid.toLocaleString(undefined, {maximumFractionDigits:0})}</td>
+                                <td class="money ${targetClass}">₱${money(adjustedTarget)}</td>
+                                <td class="money">₱${money(paid)}</td>
                                 <td class="money">${toGiveHtml}</td>
                             </tr>
                         `;
@@ -683,9 +704,9 @@ function renderDashboard() {
                                     ${isBill ? `<span class="bill-note">${stats.spent === 0 && (c.amount || 0) > 0 ? "Pending bill" : "Bill"}</span>` : ""}
                                     ${(c.amount || 0) > 0 ? `<progress class="budget-progress ${stats.spent > c.amount ? "over" : ""}" max="100" value="${Math.max(0, Math.min(100, stats.spent / c.amount * 100))}" aria-label="Budget utilization"></progress>` : ""}
                                 </td>
-                                <td class="money">₱${(c.amount||0).toLocaleString()}</td>
-                                <td class="money">₱${stats.spent.toLocaleString()}</td>
-                                <td class="money ${diffClass}">₱${diff.toLocaleString()}</td>
+                                <td class="money">₱${money((c.amount||0))}</td>
+                                <td class="money">₱${money(stats.spent)}</td>
+                                <td class="money ${diffClass}">₱${money(diff)}</td>
                             </tr>
                         `;
                     }).join('')}
@@ -776,7 +797,7 @@ function renderList(transactions) {
     });
     
     const bal = totalFuel - totalBurn;
-    document.getElementById('pool-balance').textContent = `₱${bal.toLocaleString(undefined, {minimumFractionDigits: 2})}`;
+    document.getElementById('pool-balance').textContent = `₱${money(bal)}`;
     
     const statusDiv = document.getElementById('status-display');
     if (bal >= 0) statusDiv.innerHTML = `<span class="status-badge" style="background: var(--success-light); color: var(--success);">Pool is Safe</span>`;
@@ -830,7 +851,7 @@ function renderHistory(transactions = allTransactions) {
             <button type="button" class="swipe-bg edit">Edit</button><button type="button" class="swipe-bg delete">Delete</button>
             <div class="txn-item" role="button" tabindex="0" aria-label="Edit transaction">
                 <div class="txn-info"><h4>${historyEscape(t.desc || t.category || (t.type==='fuel'?'Contribution':'Expense'))}</h4><p>${historyEscape(t.user)}${t.category?' • '+historyEscape(t.category):''}</p></div>
-                <div class="txn-amount ${t.type==='fuel'?'fuel':'burn'} ${t.amount<0?'negative':''}">${sign}₱${Math.abs(t.amount).toLocaleString(undefined,{minimumFractionDigits:2})}</div>
+                <div class="txn-amount ${t.type==='fuel'?'fuel':'burn'} ${t.amount<0?'negative':''}">${sign}₱${money(Math.abs(t.amount))}</div>
             </div></div>`;
     }).join('');
     visible.forEach(t=>{
@@ -862,7 +883,7 @@ function editTxn(id) {
     const txn = allTransactions.find(t => t.id === id);
     if (!txn) return;
     document.getElementById('edit-id').value = id;
-    document.getElementById('inp-amount').value = txn.amount;
+    document.getElementById('inp-amount').value = Number(txn.amount).toFixed(2);
     document.getElementById('inp-desc').value = txn.desc;
     setMode(txn.type, true);
     document.getElementById('inp-user').value = txn.user;
@@ -879,21 +900,46 @@ function editTxn(id) {
 }
 
 function attachSwipeListeners(element, id) {
-    let touchStartX = 0; let currentX = 0; let moved = false; const threshold = 80;
-    element.addEventListener('touchstart', (e) => { touchStartX = e.changedTouches[0].screenX; currentX = 0; moved = false; element.style.transition = 'none'; }, {passive: true});
-    element.addEventListener('touchmove', (e) => { 
-        currentX = e.changedTouches[0].screenX - touchStartX; if(Math.abs(currentX)>10) moved=true;
-        if (currentX < -150) currentX = -150; if (currentX > 150) currentX = 150;
-        element.style.transform = `translateX(${currentX}px)`;
+    let start, axis, dx, moved;
+    function settle(offset = 0) {
+        element.style.transition = 'transform 180ms ease-out';
+        element.style.transform = `translateX(${offset}px)`;
+    }
+    function cancel() {
+        axis = 'scroll';
+        moved = true;
+        settle();
+    }
+    element.addEventListener('touchstart', e => {
+        if (e.touches.length !== 1) return cancel();
+        start = e.touches[0];
+        axis = null;
+        dx = 0;
+        moved = false;
     }, {passive: true});
-    element.addEventListener('touchend', (e) => {
-        element.style.transition = 'transform 0.2s ease-out';
-        if (currentX < -threshold) element.style.transform = `translateX(-100px)`; 
-        else if (currentX > threshold) element.style.transform = `translateX(100px)`;
-        else element.style.transform = `translateX(0px)`;
+    element.addEventListener('touchmove', e => {
+        if (axis === 'scroll') return;
+        if (e.touches.length !== 1) return cancel();
+        dx = e.touches[0].clientX - start.clientX;
+        const x = Math.abs(dx), y = Math.abs(e.touches[0].clientY - start.clientY);
+        if (Math.max(x, y) > 7) moved = true;
+        if (!axis) {
+            if (y >= 8 && x < 2 * y) return cancel();
+            if (x < 18 || x < 2 * y) return;
+            axis = 'swipe';
+            element.style.transition = 'none';
+        }
+        if (y > 16 && x < 1.5 * y) return cancel();
+        element.style.transform = `translateX(${Math.sign(dx) * Math.min(100, Math.max(0, x - 18))}px)`;
+    }, {passive: true});
+    element.addEventListener('touchend', () => {
+        if (axis === 'swipe') settle(Math.abs(dx) >= 88 ? Math.sign(dx) * 100 : 0);
     });
-    element.addEventListener('touchcancel',()=>{moved=true;currentX=0;element.style.transform='translateX(0)';});
-    element.addEventListener('click',()=>{if(!moved) editTxn(id); moved=false;});
+    element.addEventListener('touchcancel', cancel);
+    element.addEventListener('click', () => {
+        if (!moved) editTxn(id);
+        moved = false;
+    });
     const container = element.parentElement;
     container.querySelector('.swipe-bg.delete').onclick = () => deleteTxn(id);
     container.querySelector('.swipe-bg.edit').onclick = () => editTxn(id);
