@@ -19,6 +19,46 @@
 
     <!-- CSS -->
     <link rel="stylesheet" href="style.css?v=2.7">
+    <style>
+        html:has(#nav-menu[open]), body:has(#nav-menu[open]) { overflow: hidden; }
+        #nav-menu {
+            inset: 0; width: 100%; max-width: none; height: 100dvh; box-sizing: border-box;
+            padding: calc(24px + var(--safe-top)) max(24px, env(safe-area-inset-left)) calc(24px + var(--safe-bottom));
+            border-radius: 0; overscroll-behavior: contain;
+            background: linear-gradient(90deg, #f7f8f9ed, #f7f8f977 70%, transparent);
+            -webkit-backdrop-filter: none; backdrop-filter: none;
+        }
+        #nav-menu[open] { display: flex; flex-direction: column; align-items: flex-start; }
+        #nav-menu::backdrop {
+            background: #f7f8f959;
+            -webkit-backdrop-filter: blur(26px); backdrop-filter: blur(26px);
+        }
+        #nav-menu .nav-heading { margin: 0 0 18px; padding: 0; min-height: 32px; }
+        #nav-menu > * { flex: none; }
+        #nav-menu > button {
+            width: max-content; max-width: 100%; min-height: 44px; padding: 10px 24px 10px 4px;
+            gap: 14px; font-size: 15px; border-radius: 0; box-shadow: none;
+            outline: none; -webkit-tap-highlight-color: transparent;
+        }
+        #nav-menu > button svg { width: 20px; height: 20px; }
+        #nav-menu > button:hover { background: transparent; }
+        #nav-menu > button:focus-visible { background: #18212b12; }
+        #nav-menu .nav-version { margin: auto 0 0 4px; padding-top: 24px; }
+        @media (prefers-reduced-transparency: reduce) {
+            #nav-menu { background: #f7f8f9; }
+            #nav-menu::backdrop { -webkit-backdrop-filter: none; backdrop-filter: none; }
+        }
+        @media (prefers-reduced-motion: no-preference) {
+            #nav-menu, #nav-menu::backdrop {
+                opacity: 0;
+                transition: opacity 180ms, display 180ms allow-discrete, overlay 180ms allow-discrete;
+            }
+            #nav-menu[open], #nav-menu[open]::backdrop { opacity: 1; }
+            @starting-style {
+                #nav-menu[open], #nav-menu[open]::backdrop { opacity: 0; }
+            }
+        }
+    </style>
 </head>
 <body>
 
@@ -51,12 +91,12 @@
             <h1>SplitSync</h1>
         </div>
         <div class="header-actions"><span class="version">v2.7</span><button class="icon-btn" aria-label="Refresh app" onclick="refreshSplitSync()">↻</button></div></header>
-    <dialog id="nav-menu" aria-label="Navigation"><div class="nav-heading"><strong>SplitSync</strong><button class="icon-btn" aria-label="Close menu" onclick="this.closest('dialog').close()">×</button></div>
+    <dialog id="nav-menu" aria-label="Navigation" onclick="if (!event.target.closest('button')) this.close()"><div class="nav-heading"><strong>SplitSync</strong></div>
     <button onclick="this.closest('dialog').close()"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-7 9 7v10h-6v-6H9v6H3z"/></svg><span>Overview</span></button>
     <button onclick="this.closest('dialog').close();openStats()"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16M9 15v-4m5 4V7m5 8V4"/></svg><span>Dashboard</span></button>
     <button onclick="this.closest('dialog').close();openSettings()"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M5 5l14 14M5 19L19 5"/></svg><span>Group settings</span></button>
-    <div class="nav-section-label">App</div><button onclick="this.closest('dialog').close();refreshSplitSync()"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M4 17v-5h5M5 8a8 8 0 0 1 13-3l2 3M19 16a8 8 0 0 1-13 3l-2-3"/></svg><span>Refresh app</span></button>
-    <button onclick="this.closest('dialog').close();showInstallGuide()"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg><span>Install app</span></button><button onclick="this.closest('dialog').close();document.getElementById('about-guide').showModal()"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 11v6m0-10h.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18"/></svg><span>About SplitSync</span></button><div class="nav-section-label">Room</div><button class="nav-exit" onclick="this.closest('dialog').close();logout()"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H4v16h6m4-13 5 5-5 5m-6-5h11"/></svg><span>Exit room</span></button><div class="nav-version">SplitSync · v2.7</div></dialog>
+    <button onclick="this.closest('dialog').close();refreshSplitSync()"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M4 17v-5h5M5 8a8 8 0 0 1 13-3l2 3M19 16a8 8 0 0 1-13 3l-2-3"/></svg><span>Refresh app</span></button>
+    <button onclick="this.closest('dialog').close();showInstallGuide()"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg><span>Install app</span></button><button onclick="this.closest('dialog').close();document.getElementById('about-guide').showModal()"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 11v6m0-10h.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18"/></svg><span>About SplitSync</span></button><button class="nav-exit" onclick="this.closest('dialog').close();logout()"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H4v16h6m4-13 5 5-5 5m-6-5h11"/></svg><span>Exit room</span></button><div class="nav-version">SplitSync · v2.7</div></dialog>
 
     <dialog id="install-guide" class="help-dialog" aria-labelledby="install-title"><div class="nav-heading"><strong id="install-title">Install SplitSync</strong><button class="icon-btn" aria-label="Close" onclick="this.closest('dialog').close()">×</button></div><p>Keep SplitSync on your home screen for quick access.</p><button id="native-install" class="btn" hidden>Install now</button><h3>iPhone / iPad</h3><p>Open in Safari, tap Share, then Add to Home Screen. Tap Add.</p><h3>Android</h3><p>Open in Chrome, tap the three-dot menu, then Install app or Add to Home screen.</p><p id="install-status" role="status"></p><p class="settings-hint">Internet access is required to sync shared finances. Installing does not create a separate copy of your records.</p><button class="btn btn-cancel" onclick="this.closest('dialog').close()">Done</button></dialog>
     <dialog id="about-guide" class="help-dialog" aria-labelledby="about-title"><div class="nav-heading"><strong id="about-title">About SplitSync</strong><button class="icon-btn" aria-label="Close" onclick="this.closest('dialog').close()">×</button></div><p>Version 2.7 · Shared finance tracker</p><p>Track contributions, expenses, budgets and shared balances in one room.</p><p class="settings-hint">Use the refresh button to check for app updates. Keep your room code private and share it only with trusted members.</p><button class="btn btn-cancel" onclick="this.closest('dialog').close()">Done</button></dialog>
