@@ -30,6 +30,7 @@ let currentRoom = localStorage.getItem('splitsync_room_id');
 let currentMode = 'burn'; 
 let unsubscribe = null;
 let allTransactions = [];
+let poolSnapshot = null;
 let configData = {
     members: ['Me'],
     categories: [
@@ -118,6 +119,7 @@ function checkAuth() {
         document.getElementById('login-screen').classList.add('hidden');
         document.getElementById('room-display').textContent = currentRoom;
         document.getElementById('settings-room-id').textContent = currentRoom;
+        poolSnapshot = null;
         loadConfig(); 
         subscribeToData();
     } else {
@@ -173,6 +175,7 @@ function calculateTotalBudget() {
     let total = 0;
     configData.categories.forEach(c => total += (c.amount || 0));
     configData.budget = total;
+    if (poolSnapshot) renderPoolStatus(poolSnapshot);
     document.getElementById('inp-budget-display').value = `₱${money(total)}`;
 }
 
@@ -776,8 +779,28 @@ function closeModal(type) {
     overlay.classList.remove('open');
 }
 
+
+function poolWarning(balance, pending) {
+    if (balance < 0) return ['deficit', 'Pool deficit', `Add ₱${money(-balance / 100)} to clear the deficit.`];
+    if (pending > balance) return ['low', 'Pool running low', `₱${money((pending - balance) / 100)} short of this month’s unpaid bills.`];
+    if (balance === 0) return ['low', 'Pool empty', 'Add funds before your next expense.'];
+    return ['safe', 'Pool is safe', ''];
+}
+
+function renderPoolStatus({balance, spending}) {
+    // Match the dashboard's pending bill rule: no spending in the bill category.
+    const pending = configData.categories.reduce((sum, category) => {
+        if (!category.isBill || spending.get(category.name)) return sum;
+        return sum + Math.round((category.amount || 0) * 100);
+    }, 0);
+    const [state, title, note] = poolWarning(balance, pending);
+    document.getElementById('status-display').innerHTML =
+        `<span class="status-badge ${state}">${title}</span>${note ? `<small>${note}</small>` : ''}`;
+}
+
 function renderList(transactions) {
     let totalFuel = 0, totalBurn = 0;
+    const spending = new Map();
     const endOfToday = new Date();
     endOfToday.setHours(23,59,59,999);
     
@@ -792,17 +815,19 @@ function renderList(transactions) {
         
         if (tDate <= endOfToday) {
             if (t.type === 'fuel') totalFuel += t.amount;
-            else totalBurn += t.amount;
+            else {
+                totalBurn += t.amount;
+                if (tDate.getFullYear() === endOfToday.getFullYear() && tDate.getMonth() === endOfToday.getMonth()) {
+                    spending.set(t.category, (spending.get(t.category) || 0) + Math.round(t.amount * 100));
+                }
+            }
         }
     });
-    
-    const bal = totalFuel - totalBurn;
-    document.getElementById('pool-balance').textContent = `₱${money(bal)}`;
-    
-    const statusDiv = document.getElementById('status-display');
-    if (bal >= 0) statusDiv.innerHTML = `<span class="status-badge" style="background: var(--success-light); color: var(--success);">Pool is Safe</span>`;
-    else statusDiv.innerHTML = `<span class="status-badge" style="background: var(--danger-light); color: var(--danger);">Pool Deficit</span>`;
 
+    const balance = Math.round((totalFuel - totalBurn) * 100);
+    document.getElementById('pool-balance').textContent = `₱${money(balance / 100)}`;
+    poolSnapshot = {balance, spending};
+    renderPoolStatus(poolSnapshot);
     renderHistory(transactions);
 }
 
@@ -900,9 +925,11 @@ function editTxn(id) {
 }
 
 function attachSwipeListeners(element, id) {
-    let start, axis, dx, moved;
+    let start, axis, dx, moved, origin = 0;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     function settle(offset = 0) {
-        element.style.transition = 'transform 180ms ease-out';
+        element.style.transition = reduced.matches ? 'none' :
+            'transform 380ms cubic-bezier(.2, 1.42, .38, 1)';
         element.style.transform = `translateX(${offset}px)`;
     }
     function cancel() {
@@ -927,13 +954,22 @@ function attachSwipeListeners(element, id) {
             if (y >= 8 && x < 2 * y) return cancel();
             if (x < 18 || x < 2 * y) return;
             axis = 'swipe';
+            const transform = getComputedStyle(element).transform;
+            origin = transform === 'none' ? 0 : new DOMMatrixReadOnly(transform).m41;
             element.style.transition = 'none';
         }
         if (y > 16 && x < 1.5 * y) return cancel();
-        element.style.transform = `translateX(${Math.sign(dx) * Math.min(100, Math.max(0, x - 18))}px)`;
+        const drag = origin + Math.sign(dx) * Math.max(0, x - 18);
+        const distance = Math.abs(drag);
+        // Ease into resistance beyond the action width instead of hitting a hard stop.
+        const travel = distance <= 100 ? distance : 100 + 20 * Math.tanh((distance - 100) / 50);
+        element.style.transform = `translateX(${Math.sign(drag) * travel}px)`;
     }, {passive: true});
     element.addEventListener('touchend', () => {
-        if (axis === 'swipe') settle(Math.abs(dx) >= 88 ? Math.sign(dx) * 100 : 0);
+        if (axis !== 'swipe') return;
+        const target = origin + dx;
+        settle(Math.abs(target) >= 88 && (Math.abs(origin) >= 50 || Math.abs(dx) >= 88)
+            ? Math.sign(target) * 100 : 0);
     });
     element.addEventListener('touchcancel', cancel);
     element.addEventListener('click', () => {

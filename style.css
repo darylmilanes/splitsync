@@ -430,7 +430,36 @@ select.input-field,#history-filters select{padding-right:30px;text-overflow:elli
 
 /* Dashboard pool balance highlight */
 main .card:has(> #pool-balance) {
-    background: linear-gradient(135deg, #CCFBF1 0%, #99F6E4 100%);
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: radial-gradient(ellipse at 12% 0%, #f0fffa, transparent 68%),
+                linear-gradient(115deg, #d2faee, #a6efdd 56%, #6cd4cc);
+}
+main .card:has(> #pool-balance)::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: url("./icon-512.png") no-repeat right -78px center / 300px auto;
+    filter: grayscale(1) contrast(1.8);
+    mix-blend-mode: multiply;
+    opacity: .085;
+}
+#status-display .status-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 11px; font-weight: 600;
+}
+#status-display .status-badge::before {
+    content: ""; width: 7px; height: 7px; border-radius: 50%;
+    flex: none; background: currentColor;
+}
+.status-badge.safe { color: #11643b; background: #ddfce8; }
+.status-badge.low { color: #874306; background: #fff0bf; }
+.status-badge.deficit { color: #a21d32; background: #ffe3e6; }
+#status-display small { display: block; margin-top: 6px; font-size: 12px; color: #134e4a; }
+main .card:has(> #pool-balance) {
     border-color: transparent;
 }
 main .card:has(> #pool-balance) .balance-title { color: #115E59; }
