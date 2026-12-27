@@ -433,7 +433,9 @@ main .card:has(> #pool-balance) {
     position: relative;
     isolation: isolate;
     overflow: hidden;
-    background: radial-gradient(ellipse at 12% 0%, #f0fffa, transparent 68%),
+    border: 0;
+    box-shadow: none;
+    background: radial-gradient(ellipse at 12% 0%, #f0fffa, #f0fffa00 78%),
                 linear-gradient(115deg, #d2faee, #a6efdd 56%, #6cd4cc);
 }
 main .card:has(> #pool-balance)::before {
@@ -442,10 +444,9 @@ main .card:has(> #pool-balance)::before {
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    background: url("./icon-512.png") no-repeat right -78px center / 300px auto;
-    filter: grayscale(1) contrast(1.8);
-    mix-blend-mode: multiply;
-    opacity: .085;
+    /* Transparent shield silhouette keeps the gradient continuous. */
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Cpath fill='%23004846' d='M96 22 32 46v28q0 20 17 28l38 18c10 5 13-7 5-11L57 91q-5-3-5-11V61l44-16 44 16v19l-1 9 15 12q6-12 6-27V46ZM38 104q12 38 58 66 40-25 55-62-3-7-12-12l-37-20c-11-6-14 6-6 10l29 17q9 5 5 14-12 29-34 29-25-8-35-31ZM119 76C111 43 62 54 73 85c5 14 29 19 32 27 6 16-14 24-31 9 14 37 62 14 42-13L88 88C75 78 91 55 119 76Z'/%3E%3C/svg%3E") no-repeat right -78px center / 300px auto;
+    opacity: .045;
 }
 #status-display .status-badge {
     display: inline-flex; align-items: center; gap: 6px;
@@ -459,9 +460,6 @@ main .card:has(> #pool-balance)::before {
 .status-badge.low { color: #874306; background: #fff0bf; }
 .status-badge.deficit { color: #a21d32; background: #ffe3e6; }
 #status-display small { display: block; margin-top: 6px; font-size: 12px; color: #134e4a; }
-main .card:has(> #pool-balance) {
-    border-color: transparent;
-}
 main .card:has(> #pool-balance) .balance-title { color: #115E59; }
 main .card:has(> #pool-balance) .balance-amount { color: #134E4A; }
 

@@ -31,6 +31,7 @@ let currentMode = 'burn';
 let unsubscribe = null;
 let allTransactions = [];
 let poolSnapshot = null;
+let closeActiveSwipe = null;
 let configData = {
     members: ['Me'],
     categories: [
@@ -851,6 +852,7 @@ function historyOptions(id, values, label) {
     if ([...select.options].some(o=>o.value===previous)) select.value=previous;
 }
 function renderHistory(transactions = allTransactions) {
+    closeActiveSwipe?.();
     const list = document.getElementById('transaction-list');
     historyOptions('history-member', transactions.map(t=>t.user), 'All members');
     historyOptions('history-category', transactions.map(t=>t.category), 'All categories');
@@ -920,22 +922,64 @@ function editTxn(id) {
         if(!isNaN(d)) document.getElementById('inp-date').valueAsDate = d;
     }
     document.getElementById('add-modal-overlay').classList.add('open');
-    const row = document.getElementById(`txn-${id}`)?.querySelector('.txn-item');
-    if(row) row.style.transform = 'translateX(0)';
+    closeActiveSwipe?.();
 }
+
+const swipeMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 function attachSwipeListeners(element, id) {
     let start, axis, dx, moved, origin = 0;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-    function settle(offset = 0) {
-        element.style.transition = reduced.matches ? 'none' :
-            'transform 380ms cubic-bezier(.2, 1.42, .38, 1)';
-        element.style.transform = `translateX(${offset}px)`;
+    let position = 0, velocity = 0, target = 0, frame = 0, lastTime;
+    element.style.transition = 'none';
+
+    function paint() {
+        element.style.transform = `translateX(${position}px)`;
     }
+
+    // Follow the finger with a fast spring, then soften the landing on release.
+    function tick(now) {
+        const dragging = axis === 'swipe';
+        const frequency = dragging ? 96 : 26;
+        const damping = dragging ? .84 : .72;
+        let remaining = Math.min((now - lastTime) / 1000, .04);
+        lastTime = now;
+        while (remaining > 0) {
+            const dt = Math.min(remaining, 1 / 300);
+            velocity += ((target - position) * frequency ** 2 - 2 * damping * frequency * velocity) * dt;
+            position += velocity * dt;
+            remaining -= dt;
+        }
+        if (Math.abs(target - position) < .1 && Math.abs(velocity) < 3) {
+            position = target;
+            velocity = frame = 0;
+        } else frame = requestAnimationFrame(tick);
+        paint();
+    }
+
+    function follow(offset) {
+        target = offset;
+        if (swipeMotion.matches) {
+            if (frame) cancelAnimationFrame(frame);
+            frame = velocity = 0;
+            position = target;
+            paint();
+        } else if (!frame && position !== target) {
+            lastTime = performance.now();
+            frame = requestAnimationFrame(tick);
+        }
+    }
+
+    function settle(offset = 0) {
+        axis = 'idle';
+        velocity = Math.max(-450, Math.min(450, velocity));
+        if (!offset && closeActiveSwipe === cancel) closeActiveSwipe = null;
+        follow(offset);
+    }
+
     function cancel() {
-        axis = 'scroll';
         moved = true;
         settle();
+        axis = 'scroll';
     }
     element.addEventListener('touchstart', e => {
         if (e.touches.length !== 1) return cancel();
@@ -953,17 +997,17 @@ function attachSwipeListeners(element, id) {
         if (!axis) {
             if (y >= 8 && x < 2 * y) return cancel();
             if (x < 18 || x < 2 * y) return;
+            if (closeActiveSwipe !== cancel) closeActiveSwipe?.();
+            closeActiveSwipe = cancel;
             axis = 'swipe';
-            const transform = getComputedStyle(element).transform;
-            origin = transform === 'none' ? 0 : new DOMMatrixReadOnly(transform).m41;
-            element.style.transition = 'none';
+            origin = position;
         }
         if (y > 16 && x < 1.5 * y) return cancel();
         const drag = origin + Math.sign(dx) * Math.max(0, x - 18);
         const distance = Math.abs(drag);
         // Ease into resistance beyond the action width instead of hitting a hard stop.
-        const travel = distance <= 100 ? distance : 100 + 20 * Math.tanh((distance - 100) / 50);
-        element.style.transform = `translateX(${Math.sign(drag) * travel}px)`;
+        const travel = distance <= 100 ? distance : 100 + 32 * Math.tanh((distance - 100) / 32);
+        follow(Math.sign(drag) * travel);
     }, {passive: true});
     element.addEventListener('touchend', () => {
         if (axis !== 'swipe') return;

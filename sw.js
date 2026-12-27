@@ -1,5 +1,5 @@
-const CACHE_NAME = "splitsync-v2.8.1";
-const ASSETS = ["./","./index.html","./style.css?v=2.8.1","./app.js?v=2.8.1","./manifest.json","./favicon.png","./icon-192.png","./icon-512.png"];
+const CACHE_NAME = "splitsync-v2.8.2";
+const ASSETS = ["./","./index.html","./style.css?v=2.8.2","./app.js?v=2.8.2","./manifest.json","./favicon.png","./icon-192.png","./icon-512.png"];
 const assetURLs = new Set(ASSETS.map(path => new URL(path,self.registration.scope).href));
 self.addEventListener("install", event => {
   event.waitUntil((async()=>{const cache=await caches.open(CACHE_NAME);await cache.addAll(ASSETS.map(path=>new Request(new URL(path,self.registration.scope),{cache:"reload"})));await self.skipWaiting();})());
